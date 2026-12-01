@@ -165,7 +165,11 @@ def main(spec_path):
     lines, voice = spec["lines"], spec["voice"]
     tmp = tempfile.mkdtemp(prefix="bgbi_")
     imgs = [fetch(u, os.path.join(tmp, f"img{i}.jpg")) for i, u in enumerate(spec["images"])]
-    cuts, END = boundaries(voice, len(lines))
+    if spec.get("cuts"):  # elle verilen satır sınırları (saniye); len(lines)-1 adet
+        END = round(duration(voice) + 0.6, 2)
+        cuts = [0.0] + spec["cuts"] + [END]
+    else:
+        cuts, END = boundaries(voice, len(lines))
     print("satır sınırları:", cuts)
 
     # sahneler: aynı görseli kullanan ardışık satırlar tek sahne
